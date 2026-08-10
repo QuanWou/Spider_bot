@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROBOT RX-7 Controller</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background-color: #f4f7f9;
+    color: #334155;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px 15px;
+    background: transparent;
+    font-size: 14px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+}
+
+.header-icons {
+    display: flex;
+    gap: 15px;
+}
+
+.title {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 10px 0 30px;
+    color: #1e293b;
+    letter-spacing: 1px;
+}
+
+/* Main Controller Layout */
+.controller {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* Panel Style */
+.panel {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    border: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Left Section - D-Pad */
+.dpad {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.dpad-btn {
+    width: 70px;
+    height: 60px;
+    border: none;
+    background: #bae6fd;
+    color: #0369a1;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.dpad-btn:hover {
+    background: #7dd3fc;
+}
+
+.dpad-btn:active {
+    transform: scale(0.95);
+}
+
+.dpad-center {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.dpad-center:hover {
+    background: #cbd5e1;
+}
+
+.dpad-empty {
+    visibility: hidden;
+}
+
+.mode-select {
+    display: flex;
+    gap: 15px;
+}
+
+.mode-btn {
+    padding: 10px 20px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.mode-btn:hover {
+    background: #e2e8f0;
+}
+
+/* Middle Section - Speed Control */
+.speed-panel {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.speed-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: #0284c7;
+    margin-bottom: 15px;
+}
+
+.speed-slider {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #e0e7ff;
+    border-radius: 10px;
+    outline: none;
+}
+
+.speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #38bdf8;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stop-btn {
+    width: 100%;
+    padding: 20px;
+    background: #fecdd3;
+    color: #be123c;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.stop-btn:hover {
+    background: #fda4af;
+}
+
+.stop-btn:active {
+    transform: scale(0.98);
+}
+
+/* Right Section - Action Buttons */
+.button-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    width: 100%;
+}
+
+.action-btn {
+    height: 80px;
+    border: none;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: #333;
+    transition: transform 0.1s;
+}
+
+.action-btn:active {
+    transform: scale(0.95);
+}
+
+.btn-action { background: #bbf7d0; color: #166534; }
+.btn-system { background: #bfdbfe; color: #1e3a8a; }
+.btn-back   { background: #fed7aa; color: #9a3412; }
+.btn-lights { background: #fef08a; color: #854d0e; }
+
+/* Bottom Navigation */
+.bottom-nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.nav-btn {
+    padding: 15px 30px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.2s;
+    text-transform: uppercase;
+}
+
+.nav-btn:hover {
+    color: #475569;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .controller {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+}
+</style>
+
+<script>
+var socket;
+var speedValue = 65;
+
+function connect() {
+    try {
+        const host = location.hostname || "localhost";
+        socket = new WebSocket("ws://" + host + ":81/");
+    } catch (e) {
+        console.log(e);
+        return;
+    }
+
+    socket.onopen = function() {
+        document.getElementById("status").textContent = "CONNECTED";
+        document.querySelector(".status-dot").style.background = "#10b981";
+    };
+
+    socket.onclose = function() {
+        document.getElementById("status").textContent = "DISCONNECTED";
+        document.querySelector(".status-dot").style.background = "#ef4444";
+        setTimeout(connect, 1000);
+    };
+
+    socket.onerror = function(e) {
+        console.log(e);
+    };
+
+    socket.onmessage = function(evt) {
+        console.log(evt.data);
+    };
+}
+
+function send(cmd) {
+    if(socket && socket.readyState === 1) {
+        socket.send(cmd);
+    }
+}
+
+function updateSpeed() {
+    const slider = document.getElementById("speedSlider");
+    speedValue = slider.value;
+    document.getElementById("speedDisplay").textContent = "SPEED " + speedValue + "%";
+}
+</script>
+
+</head>
+
+<body onload="connect()">
+
+<div class="header">
+    <div class="status-indicator">
+        <span class="status-dot"></span>
+        <span id="status">CONNECTING...</span>
+    </div>
+    <div class="header-icons">
+        <span>WI-FI</span>
+        <span>BATT 88%</span>
+    </div>
+</div>
+
+<div class="title">ROBOT RX-7</div>
+
+<div class="controller">
+    <!-- LEFT SECTION - D-PAD -->
+    <div class="panel">
+        <div class="dpad">
+            <div class="dpad-empty"></div>
+            <button class="dpad-btn" onclick="send('forward3')">FORWARD</button>
+            <div class="dpad-empty"></div>
+
+            <button class="dpad-btn" onclick="send('turn_left3')">LEFT</button>
+            <button class="dpad-btn dpad-center" onclick="send('stop')">STOP</button>
+            <button class="dpad-btn" onclick="send('turn_right3')">RIGHT</button>
+
+            <div class="dpad-empty"></div>
+            <button class="dpad-btn" onclick="send('backward3')">BACKWARD</button>
+            <div class="dpad-empty"></div>
+        </div>
+
+        <div class="mode-select">
+            <button class="mode-btn" onclick="send('mode1')">MODE</button>
+            <button class="mode-btn" onclick="send('select')">SELECT</button>
+        </div>
+    </div>
+
+    <!-- MIDDLE SECTION - SPEED & STOP -->
+    <div class="panel">
+        <div class="speed-panel">
+            <div class="speed-value" id="speedDisplay">SPEED 65%</div>
+            <input type="range" id="speedSlider" class="speed-slider" min="0" max="100" value="65" onchange="updateSpeed()">
+        </div>
+
+        <button class="stop-btn" onclick="send('stop')">STOP</button>
+    </div>
+
+    <!-- RIGHT SECTION - ACTION BUTTONS -->
+    <div class="panel">
+        <div class="button-grid">
+            <button class="action-btn btn-action" onclick="send('demo')">ACTION</button>
+            <button class="action-btn btn-system" onclick="send('reset')">SYSTEM</button>
+            <button class="action-btn btn-back" onclick="send('backward3')">BACK</button>
+            <button class="action-btn btn-lights" onclick="send('wave')">LIGHTS</button>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav">
+    <button class="nav-btn" onclick="send('stand')">HOME</button>
+    <button class="nav-btn" onclick="send('dance')">DANCE</button>
+    <button class="nav-btn" onclick="send('fight')">FIGHT</button>
+    <button class="nav-btn" onclick="send('roll')">ROLL</button>
+    <button class="nav-btn" onclick="send('watchout')">WATCH</button>
+    <button class="nav-btn" onclick="send('handwave')">SHARE</button>
+</div>
+
+</body>
+</html>
+
